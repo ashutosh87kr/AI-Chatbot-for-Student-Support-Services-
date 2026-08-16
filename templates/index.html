@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Support AI Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page">
+    <header>
+        <div class="logo">AI</div>
+        <div>
+            <h1>Student Support AI Chatbot</h1>
+            <p>College information assistant</p>
+        </div>
+        <span class="status">● Online</span>
+    </header>
+
+    <main class="chat-card">
+        <div id="chatbox" class="chatbox">
+            <div class="message bot">
+                <div class="avatar">AI</div>
+                <div class="bubble">
+                    Hello! 👋 I can help with fees, exams, attendance, scholarships,
+                    ID cards, library, certificates and student portal issues.
+                </div>
+            </div>
+        </div>
+
+        <div class="suggestions">
+            <button onclick="askSuggestion('How can I pay my college fees?')">Fee Payment</button>
+            <button onclick="askSuggestion('How do I check my exam schedule?')">Exam Schedule</button>
+            <button onclick="askSuggestion('How can I check my attendance?')">Attendance</button>
+            <button onclick="askSuggestion('How do I apply for a scholarship?')">Scholarship</button>
+        </div>
+
+        <div class="input-row">
+            <input id="message" type="text" placeholder="Ask a student support question..." autocomplete="off">
+            <button id="send">Send</button>
+        </div>
+    </main>
+
+    <footer>AI-based FAQ matching • Student Support Services Project</footer>
+</div>
+
+<script>
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+const chatbox = document.getElementById("chatbox");
+
+function addMessage(text, type) {
+    const row = document.createElement("div");
+    row.className = "message " + type;
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = type === "bot" ? "AI" : "You";
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    chatbox.appendChild(row);
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, "user");
+    input.value = "";
+    send.disabled = true;
+    send.textContent = "...";
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: text})
+        });
+        const data = await response.json();
+        addMessage(data.reply, "bot");
+    } catch (error) {
+        addMessage("Sorry, the server is not responding. Please restart the Flask app.", "bot");
+    } finally {
+        send.disabled = false;
+        send.textContent = "Send";
+        input.focus();
+    }
+}
+
+function askSuggestion(text) {
+    input.value = text;
+    sendMessage();
+}
+
+send.addEventListener("click", sendMessage);
+input.addEventListener("keydown", e => {
+    if (e.key === "Enter") sendMessage();
+});
+input.focus();
+</script>
+</body>
+</html>
